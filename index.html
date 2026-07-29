@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="ne">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>नेपाल टेलिकम (NTC) तयारी - Full Model Exam (50 MCQs)</title>
+    <style>
+        :root {
+            --primary: #0056b3;
+            --secondary: #f4f6f9;
+            --success: #28a745;
+            --danger: #dc3545;
+            --dark: #333;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--secondary);
+            margin: 0;
+            padding: 15px;
+            color: var(--dark);
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--primary);
+            font-size: 22px;
+            border-bottom: 2px solid var(--primary);
+            padding-bottom: 10px;
+        }
+
+        .timer-box {
+            position: sticky;
+            top: 10px;
+            background: #fff3cd;
+            border: 1px solid #ffeeba;
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 18px;
+            color: #856404;
+            z-index: 100;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .user-info {
+            background: #e9ecef;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .user-info input {
+            width: 100%;
+            padding: 10px;
+            margin: 6px 0 16px 0;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+
+        #exam-section {
+            display: none;
+        }
+
+        .q-card {
+            background: #fafafa;
+            border: 1px solid #e0e0e0;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .q-title {
+            font-weight: 600;
+            margin-bottom: 10px;
+            white-space: pre-line;
+        }
+
+        .options label {
+            display: block;
+            background: #fff;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .options label:hover {
+            background: #f1f1f1;
+        }
+
+        .options input {
+            margin-right: 10px;
+        }
+
+        .btn-start, .btn-submit-simple {
+            width: 100%;
+            background: var(--primary);
+            color: white;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: background 0.3s;
+        }
+
+        .btn-submit-simple {
+            background: var(--success);
+        }
+
+        .btn-start:hover {
+            background: #004085;
+        }
+
+        .btn-submit-simple:hover {
+            background: #218838;
+        }
+
+        #result-box {
+            display: none;
+            text-align: center;
+            padding: 20px;
+            background: #ffffff;
+            border: 2px solid var(--primary);
+            border-radius: 8px;
+            margin-top: 20px;
+            font-size: 18px;
+        }
+
+        .pass { color: var(--success); font-weight: bold; font-size: 24px; }
+        .fail { color: var(--danger); font-weight: bold; font-size: 24px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🇳🇵 Nepal Telecom Preparation - Full Model Exam (50 MCQs)</h1>
+
+    <!-- Registration Section -->
+    <div id="registration-section" class="user-info">
+        <h3>परीक्षार्थीको विवरण (Student Details):</h3>
+        <form id="startForm">
+            <label>पूरा नाम:</label>
+            <input type="text" id="userName" name="Name" required placeholder="तपाईंको नाम">
+            
+            <label>मोबाइल नम्बर:</label>
+            <input type="tel" id="userPhone" name="Phone" required placeholder="९८XXXXXXXX">
+            
+            <label>ठेगाना:</label>
+            <input type="text" id="userAddress" name="Address" required placeholder="जिल्ला / स्थानीय तह">
+
+            <button type="submit" class="btn-start">परीक्षा सुरु गर्नुहोस् (Start Exam)</button>
+        </form>
+    </div>
+
+    <!-- Exam Section -->
+    <div id="exam-section">
+        <div class="timer-box" id="timer">समय बाँकी: ५०:००</div>
+
+        <form id="quizForm">
+            <div id="questions-container"></div>
+
+            <!-- Hidden inputs for Formspree -->
+            <input type="hidden" id="hiddenName" name="Name">
+            <input type="hidden" id="hiddenPhone" name="Phone">
+            <input type="hidden" id="hiddenAddress" name="Address">
+            <input type="hidden" id="hiddenScore" name="Score">
+            <input type="hidden" id="hiddenStatus" name="Status">
+            <input type="hidden" id="hiddenBreakdown" name="Marks_Breakdown">
+
+            <!-- Simple Submit Button -->
+            <button type="submit" class="btn-submit-simple">उत्तर बुझाउनुहोस् (Submit Exam)</button>
+        </form>
+    </div>
+
+    <!-- Result Section -->
+    <div id="result-box"></div>
+</div>
+
+<script>
+    // ⚠️ यहाँ आफ्नो Formspree ID हाल्नुहोस्
+    const FORMSPREE_URL = "https://formspree.io/f/YOUR_FORM_ID";
+
+    const questions = [
+        // Section A: General Knowledge (30 Questions)
+        { q: "१. नेपालका भित्री मधेस (Inner Terai) मा पर्ने जिल्लाहरूबारे कुन कथन सही छ?\ni) पूर्वदेखि पश्चिमको सही क्रम: उदयपुर, सिन्धुली, मकवानपुर, चितवन, नवलपुर, दाङ, सुरखेत हुन्।\nii) भित्री मधेसले नेपालको कुल भूभागको करिब ८.५% भाग ओगटेको छ।", a: ["A) कथन i मात्र सही छ", "B) कथन ii मात्र सही छ", "C) कथन i र ii दुवै सही छन्", "D) दुवै कथन गलत छन्"], c: 2 },
+        { q: "२. जोडा मिलाउनुहोस् (नेपालका नदी र तिनका संस्कृत/पौराणिक नाम):\na) मर्स्याङ्दी - 1. शीतप्रभा\nb) धोबीखोला - 2. रुद्रमती\nc) दरौँदी - 3. विश्वधारा\nd) माडी - 4. सिताप्रभा", a: ["A) a-1, b-2, c-3, d-4", "B) a-2, b-1, c-4, d-3", "C) a-3, b-4, c-1, d-2", "D) a-4, b-3, c-2, d-1"], c: 0 },
+        { q: "३. नेपालको कुन सिमसार क्षेत्र (Ramsar Site) लाई सन् २००३ मा रामसार सूचीमा सूचीकृत गरिएको थियो?", a: ["A) कोशी टप्पु वन्यजन्तु आरक्ष", "B) घोडाघोडी ताल", "C) बीसहाजारी ताल", "D) जगदीशपुर ताल"], c: 1 },
+        { q: "४. जोडा मिलाउनुहोस् (खनिज पदार्थ र पाइने स्थान):\na) तामा - 1. कुलेखानी र बुद्धभूमे\nb) फलाम - 2. ठोसे, रामेछाप र फुलेली\nc) चुनढुङ्गा - 3. चोभार र भुत्केनी\nd) कोइला - 4. चितवन र डाङ", a: ["A) a-1, b-2, c-3, d-4", "B) a-2, b-1, c-4, d-3", "C) a-3, b-4, c-1, d-2", "D) a-4, b-3, c-2, d-1"], c: 0 },
+        { q: "५. नेपालको वातावरण संरक्षण ऐन, २०७६ अनुसार कुन निकायले वातावरणीय प्रभाव मूल्याङ्कन (EIA) स्वीकृत गर्दछ?", a: ["A) सम्बन्धित मन्त्रालय", "B) वन तथा वातावरण मन्त्रालय", "C) राष्ट्रिय योजना आयोग", "D) वातावरण विभाग"], c: 1 },
+        { q: "६. लिच्छविकालमा व्यापारिक कर उठाउने अड्डालाई के भनिन्थ्यो?", a: ["A) कुथेर", "B) शुल्की", "C) मापचोक", "D) लिङ्ग्वल"], c: 1 },
+        { q: "७. जोडा मिलाउनुहोस् (ऐतिहासिक घटना र तिनका तत्कालीन राजा/शासक):\na) कोत पर्व - 1. राजा राजेन्द्र\nb) भण्डारखाल पर्व - 2. राजा सुरेन्द्र\nc) अलौ पर्व - 3. राजा राजेन्द्र र जङ्गबहादुर\nd) ३८ सालको पर्व - 4. रणोद्दीप सिंह", a: ["A) a-1, b-2, c-3, d-4", "B) a-2, b-1, c-4, d-3", "C) a-3, b-4, c-1, d-2", "D) a-4, b-3, c-2, d-1"], c: 0 },
+        { q: "८. नेपालमा 'कागजी नोट' को प्रचलन कहिलेदेखि सुरु भएको मानिन्छ?", a: ["A) वि.सं. २००२ असोज १", "B) वि.सं. २००७ फागुन ७", "C) वि.सं. २०१३ वैशाख १४", "D) वि.सं. १९९४ कात्तिक ३०"], c: 0 },
+        { q: "९. जनगणना २०७८ अनुसार नेपालमा अपाङ्गता भएका व्यक्तिको प्रतिशत कति रहेको छ?", a: ["A) 2.2%", "B) 1.94%", "C) 3.1%", "D) 2.8%"], c: 0 },
+        { q: "१०. जोडा मिलाउनुहोस् (लोपोन्मुख/अति सीमान्तकृत जाति र तिनको बसोबास):\na) कुसुन्डा - 1. दाङ, रोल्पा, प्युठान\nb) वनकरिया - 2. मकवानपुर\nc) हायु - 3. रामेछाप र सिन्धुली\nd) सुरेल - 4. दोलखा", a: ["A) a-1, b-2, c-3, d-4", "B) a-2, b-1, c-4, d-3", "C) a-3, b-4, c-1, d-2", "D) a-4, b-3, c-2, d-1"], c: 0 },
+        { q: "११. नेपालको राष्ट्रिय जनगणना २०७८ अनुसार सबैभन्दा बढी जनसङ्ख्या वृद्धिदर भएको जिल्ला कुन हो?", a: ["A) भक्तपुर", "B) काठमाडौँ", "C) रुपन्देही", "D) मोरङ"], c: 0 },
+        { q: "१२. जोडा मिलाउनुहोस् (स्थानीय तह सम्बन्धी विवरण):\na) कुल वडा संख्या - 1. 6,743\nb) कुल नगरपालिका - 2. 293\nc) कुल गाउँपालिका - 3. 460\nd) कुल जिल्ला - 4. 77", a: ["A) a-1, b-2, c-3, d-4", "B) a-2, b-1, c-4, d-3", "C) a-3, b-4, c-1, d-2", "D) a-4, b-3, c-2, d-1"], c: 0 },
+        { q: "१३. स्थानीय सरकार सञ्चालन ऐन, २०७४ अनुसार वडा समितिका सदस्यहरूमा कति जना महिला हुनुपर्ने व्यवस्था छ?", a: ["A) २ जना (जसमा १ जना दलित महिला अनिवार्य)", "B) १ जना महिला मात्र", "C) ३ जना महिला", "D) कुनै सीमा तोकिएको छैन"], c: 0 },
+        { q: "१४. नेपालको संविधानको कुन धारामा 'संवैधानिक उपचारको हक' को व्यवस्था गरिएको छ?", a: ["A) धारा ४६", "B) धारा ४५", "C) धारा ४७", "D) धारा ४८"], c: 0 },
+        { q: "१५. जोडा मिलाउनुहोस् (संवैधानिक अङ्ग र तिनका पदाधिकारीको पदावधि/उमेर):\na) प्रमुख आयुक्त/आयुक्तको पदावधि - 1. ६ वर्ष\nb) संवैधानिक निकाय प्रमुखको नियुक्ति उमेर - 2. ४५ वर्ष पूरा भएको\nc) अनिवार्य अवकाश हुने उमेर - 3. ६५ वर्ष\nd) प्रतिनिधि सभा सदस्यको उमेर - 4. २५ वर्ष", a: ["A) a-1, b-2, c-3, d-4", "B) a-2, b-1, c-4, d-3", "C) a-3, b-4, c-1, d-2", "D) a-4, b-3, c-2, d-1"], c: 0 },
+        { q: "१६. नेपालको संविधान अनुसार राष्ट्रपतिको पद रिक्त भएमा कति दिनभित्र निर्वाचन गरिसक्नुपर्ने व्यवस्था छ?", a: ["A) १ महिनाभित्र", "B) १५ दिनभित्र", "C) ३ महिनाभित्र", "D) ६ महिनाभित्र"], c: 0 },
+        { q: "१७. जोडा मिलाउनुहोस् (प्रदूषण र तिनका कारण):\na) हरितगृह प्रभाव - 1. CO2, CH4, N2O ग्यासहरू\nb) अम्ल वर्षा - 2. SO2 र NOx ग्यासहरू\nc) ओजोन तह विनाश - 3. CFCs र म्याग्नेसियम\nd) जल प्रदूषण - 4. आर्सनिक र नाइट्रेट", a: ["A) a-1, b-2, c-3, d-4", "B) a-2, b-1, c-4, d-3", "C) a-3, b-4, c-1, d-2", "D) a-4, b-3, c-2, d-1"], c: 0 },
+        { q: "१८. 'कियोटो प्रोटोकल' मुख्यतया कुन समस्या नियन्त्रण गर्न ल्याइएको महासन्धि हो?", a: ["A) जलवायु परिवर्तन र हरितगृह ग्यास उत्सर्जन", "B) जैविक विविधता संरक्षण", "C) मरुभूमीकरण रोकथाम", "D) आणविक हतियार प्रतिबन्ध"], c: 0 },
+        { q: "१९. मानव शरीरमा पाइने सबैभन्दा ठूलो भित्री अङ्ग कुन हो?", a: ["A) कलेजो", "B) मिर्गौला", "C) मुटु", "D) फोक्सो"], c: 0 },
+        { q: "२०. जोडा मिलाउनुहोस् (कम्प्युटर प्रविधि र तिनका पुस्ता):\na) Vacuum Tubes - 1. पहिलो पुस्ता\nb) Transistors - 2. दोस्रो पुस्ता\nc) Integrated Circuits (IC) - 3. तेस्रो पुस्ता\nd) Microprocessors (VLSI) - 4. चौथो पुस्ता", a: ["A) a-1, b-2, c-3, d-4", "B) a-2, b-1, c-4, d-3", "C) a-3, b-4, c-1, d-2", "D) a-4, b-3, c-2, d-1"], c: 0 },
+        { q: "२१. प्रकाशको गति (Speed of Light) खाली ठाउँ (Vacuum) मा कति हुन्छ?", a: ["A) 3 × 10^8 m/s (करिब ३ लाख किमी/सेकेन्ड)", "B) 3 × 10^5 m/s", "C) 1.5 × 10^8 m/s", "D) 3 × 10^10 m/s"], c: 0 },
+        { q: "२२. 'Generative AI' र 'ChatGPT' मा प्रयोग भएको 'GPT' को पूर्ण रूप के हो?", a: ["A) Generative Pre-trained Transformer", "B) General Process Technology", "C) Guided Programmed Text", "D) Global Positioning Transformer"], c: 0 },
+        { q: "२३. जोडा मिलाउनुहोस् (SAARC का विशिष्टीकृत निकाय र तिनका कार्यालय):\na) SAARC Agriculture Centre - 1. ढाका, बंगलादेश\nb) SAARC Tuberculosis and HIV/AIDS Centre - 2. काठमाडौँ, नेपाल\nc) SAARC Energy Centre - 3. इस्लामाबाद, पाकिस्तान\nd) SAARC Cultural Centre - 4. कोलम्बो, श्रीलंका", a: ["A) a-1, b-2, c-3, d-4", "B) a-2, b-1, c-4, d-3", "C) a-3, b-4, c-1, d-2", "D) a-4, b-3, c-2, d-1"], c: 0 },
+        { q: "२४. संयुक्त राष्ट्रसंघ (UN) को अन्तर्राष्ट्रिय न्यायालय (ICJ) मा कति जना न्यायाधीश हुन्छन्?", a: ["A) १५ जना", "B) १० जना", "C) २१ जना", "D) ५ जना"], c: 0 },
+        { q: "२५. नेपाल संयुक्त राष्ट्रसंघ (UN) को कुन महासभाबाट महासभाको उपाध्यक्ष पदमा चयन भएको थियो?", a: ["A) ७१ औँ महासभा", "B) ६० औँ महासभा", "C) ५० औँ महासभा", "D) ७५ औँ महासभा"], c: 0 },
+        { q: "२६. विश्व व्यापार संगठन (WTO) को नेपाल कतिऔँ सदस्य राष्ट्र हो?", a: ["A) १४७ औँ", "B) १५० औँ", "C) १४० औँ", "D) १६४ औँ"], c: 0 },
+        { q: "२७. जोडा मिलाउनुहोस् (अन्तर्राष्ट्रिय पुरस्कार र विधा):\na) नोबेल पुरस्कार - 1. ६ वटा विधा\nb) बुकर पुरस्कार - 2. साहित्य/साहित्यिक कृति\nc) अस्कर पुरस्कार - 3. चलचित्र/सिनेमा\nd) पुलित्जर पुरस्कार - 4. पत्रकारिता र साहित्य", a: ["A) a-1, b-2, c-3, d-4", "B) a-2, b-1, c-4, d-3", "C) a-3, b-4, c-1, d-2", "D) a-4, b-3, c-2, d-1"], c: 0 },
+        { q: "२८. नेपाल राष्ट्र बैंक ऐन, २०५८ अनुसार नेपाल राष्ट्र बैंकको सञ्चालक समितिमा कति जना सञ्चालकहरू रहने व्यवस्था छ?", a: ["A) ७ जना", "B) ५ जना", "C) ९ जना", "D) ११ जना"], c: 0 },
+        { q: "२९. सन् २०२५ को नोबेल शान्ति पुरस्कार (Nobel Peace Prize) कसलाई प्रदान गरिएको थियो?", a: ["A) मारिया कोरिना माचाडो", "B) नरगिस मोहम्मदी", "C) निहोन हिदान्क्यो", "D) भ्लोदोमिर जेलेन्स्की"], c: 0 },
+        { q: "३०. नेपाल राष्ट्र बैंकले जारी गर्ने 'मौद्रिक नीति' को मुख्य उद्देश्य के हुन्छ?", a: ["A) मूल्य र बाह्य क्षेत्र स्थायित्व कायम गर्नु", "B) सरकारी बजेट निर्माण गर्नु", "C) कर संकलन गर्नु", "D) वैदेशिक व्यापारको नियमन गर्नु मात्र"], c: 0 },
+
+        // Section B: Telecom Services, Acts & Tech (10 Questions)
+        { q: "३१. दूरसञ्चार ऐन, २०५३ को दफा ३३ अनुसार अनुमतिपत्रको अवधि समाप्त भएपछि पच्चीस प्रतिशतभन्दा बढी विदेशी व्यक्ति वा संस्थाको लगानी भएको दूरसञ्चार सेवा सम्बन्धी सम्पत्ति, प्रणाली र संरचना कसको स्वामित्वमा आउने व्यवस्था छ?", a: ["(A) नेपाल दूरसञ्चार प्राधिकरण", "(B) नेपाल सरकार", "(C) सम्बन्धित लगानीकर्ता", "(D) नयाँ अनुमतिपत्र प्राप्त गर्ने निकाय"], c: 1 },
+        { q: "३२. नेपाल टेलिकम कर्मचारी विनियमावली, २०७८ अनुसार असाधारण बिदा सम्बन्धी कुन व्यवस्था सही छ?", a: ["(A) सेवा अवधिभरमा बढीमा ५ वर्षसम्म पाउन सकिने", "(B) परीक्षणकालमा रहेका कर्मचारीले पनि ५ महिना पाउन सकिने", "(C) कम्तीमा ५ वर्ष सेवा अवधि पूरा गरेको स्थायी कर्मचारीले मात्र पाउन सक्ने", "(D) यो बिदामा बसेको अवधि नोकरी अवधिमा गणना हुने"], c: 2 },
+        { q: "३३. नेपाल टेलिकमले देशमै पहिलो पटक 'FTTH' (Fiber to the Home) प्रविधिमा आधारित भ्वाइस र इन्टरनेट सेवा कहिलेदेखि सञ्चालनमा ल्याएको हो?", a: ["(A) वि.सं. २०६८", "(B) वि.सं. २०७२", "(C) वि.सं. २०७५", "(D) वि.सं. २०७७"], c: 1 },
+        { q: "३४. दूरसञ्चार नियमवली, २०५४ अनुसार अनुमतिपत्र (License) नवीकरण गर्नका लागि अनुमतिपत्रको अवधि समाप्त हुनुभन्दा कम्तीमा कति समय अगावै प्राधिकरण समक्ष निवेदन दिनुपर्ने व्यवस्था छ?", a: ["(A) १५ दिन अगावै", "(B) १ महिना अगावै", "(C) ३ महिना अगावै", "(D) ६ महिना अगावै"], c: 2 },
+        { q: "३५. नेपाल टेलिकम कर्मचारी विनियमावली, २०७८ अनुसार 'नियतवश कम्पनीलाई हानि-नोक्सानी पुर्‍याएको' पुष्टि भएमा कर्मचारीलाई कुन प्रकारको विभागीय सजाय दिइन्छ?", a: ["(A) नसिहत दिने", "(B) बढीमा दुई वर्षसम्म तलब वृद्धि रोक्का गर्ने", "(C) भविष्यमा कम्पनीको सेवाको लागि अयोग्य नठहरिने गरी सेवाबाट हटाउने", "(D) भविष्यमा कम्पनीको सेवाको लागि अयोग्य ठहरिने गरी सेवाबाट बर्खास्त गर्ने"], c: 3 },
+        { q: "३६. टेलिकम्युनिकेसन कोर नेटवर्कमा प्रयोग हुने BSS (Business Support System) र OSS (Operations Support System) बीचको मुख्य भिन्नता के हो?", a: ["(A) BSS ले नेटवर्क ट्राफिक व्यवस्थापन गर्छ भने OSS ले रिभेन्यु/बिलिङ हेर्छ", "(B) BSS ले ग्राहक, बिलिङ र अर्डर व्यवस्थापन गर्छ भने OSS ले नेटवर्क र फल्ट व्यवस्थापन गर्छ", "(C) BSS ले हार्डवेयर मर्मत गर्छ भने OSS ले सफ्टवेयर अपडेट गर्छ", "(D) दुवैले एउटै कार्य गर्छन्, कुनै भिन्नता छैन"], c: 1 },
+        { q: "३७. नेपाल टेलिकम कर्मचारी विनियमावली अनुसार कुनै कर्मचारीलाई 'नसिहत दिने' वा 'दुई वर्षसम्म तलब वृद्धि रोक्का गर्ने' जस्ता साधारण सजाय दिनुअघि कम्तीमा कति दिनको सफाइ पेस गर्ने अवसर सोध्नुपर्छ?", a: ["(A) ७ दिन", "(B) १५ दिन", "(C) २१ दिन", "(D) ३० दिन"], c: 0 },
+        { q: "३८. दूरसञ्चार ऐन, २०५३ को दफा १७ अनुसार नेपाल दूरसञ्चार प्राधिकरणको कोष (Fund) मा कुन-कुन रकम जम्मा हुन्छ?", a: ["(A) नेपाल सरकारबाट प्राप्त अनुदान", "(B) अनुमतिपत्र दस्तुर र नवीकरण दस्तुर", "(C) अन्तर्राष्ट्रिय संघ-संस्थाबाट प्राप्त सहयोग", "(D) माथिका सबै"], c: 3 },
+        { q: "३९. कम्प्युटर र टेलिकम नेटवर्कमा डेटा सुरक्षाका लागि प्रयोग गरिने 'Asymmetric Encryption' मा कतिवटा Key (कुञ्जी) हरू प्रयोग हुन्छन्?", a: ["(A) १ वटा (Symmetric Key)", "(B) २ वटा (Public र Private Key)", "(C) ३ वटा (Public, Private र Master Key)", "(D) ४ वटा"], c: 1 },
+        { q: "४०. नेपाल टेलिकम कर्मचारी विनियमावली अनुसार अध्ययन बिदा (Study Leave) मा रहेका कर्मचारीले अध्ययन अवधिभर कस्तो सुविधा प्राप्त गर्छन्?", a: ["(A) पूरा तलब र भत्ता", "(B) आधा तलब मात्र", "(C) बेतलबी (कुनै तलब वा भत्ता नपाइने)", "(D) खुद तलब (Basic Salary) मात्र, भत्ता नपाइने"], c: 3 },
+
+        // Section C: Practical Mathematics (10 Questions)
+        { q: "४१. एउटा संस्थाले रु. 400000 खुद नाफा गरेछ। यदि उसले आफ्ना 40 जना कर्मचारीहरूलाई खुद नाफाको 25% लाभांश वितरण गर्छ भने प्रत्येक कर्मचारीले कति रकम लाभांश पाउँछन्?", a: ["(A) Rs. 2500", "(B) Rs. 3000", "(C) Rs. 4500", "(D) Rs. 5000"], c: 0 },
+        { q: "४२. कुनै एउटा संख्या 1397 भन्दा 16% ठूलो र अर्को संख्या 2794 भन्दा 32% ठूलो छ भने पहिलो र दोस्रो संख्याको अनुपात कति होला?", a: ["(A) 33 : 29", "(B) 29 : 33", "(C) 29 : 66", "(D) 69 : 32"], c: 2 },
+        { q: "४३. 1 + 3 + 5 + 7 + ....... गरी 40 वटा पदहरूको योगफल पत्ता लगाउनुहोस्।", a: ["(A) 400", "(B) 800", "(C) 1200", "(D) 1600"], c: 3 },
+        { q: "४४. यदि 4 जना मानिसले 10 दिनमा रु. 28000 कमाउँछन् भने 3 जना मानिसले 15 दिनमा कति कमाउँछन्?", a: ["(A) Rs. 14000", "(B) Rs. 30000", "(C) Rs. 31500", "(D) Rs. 56000"], c: 2 },
+        { q: "४५. कति वर्षमा कुनै धनराशि वार्षिक 30% साधारण ब्याजदरले आफ्नै 16 गुणा हुन्छ?", a: ["(A) 30 वर्ष", "(B) 50 वर्ष", "(C) 40 वर्ष", "(D) 25 वर्ष"], c: 1 },
+        { q: "४६. आमा र छोरीको उमेरको अनुपात 2 : 1 छ। यदि उनीहरूको उमेरको अन्तर 24 वर्ष भए आमाको उमेर कति होला?", a: ["(A) 24 वर्ष", "(B) 48 वर्ष", "(C) 12 वर्ष", "(D) 6 वर्ष"], c: 1 },
+        { q: "४७. दुईवटा भिन्नहरू मध्ये भिन्न P भिन्न Q को दुई गुणा छ। यदि ति भिन्नहरूको गुणनफल 2/25 भए भिन्न Q को मान कति होला?", a: ["(A) 1 / 25", "(B) 2 / 5", "(C) 1 / 5", "(D) 3 / 5"], c: 2 },
+        { q: "४८. रु. 2160 मा किनेको एउटा सामानलाई पसलले अंकित मूल्यमा 20% छुट दिएर बेच्दा पनि 15% नाफा कमाउनका लागि उक्त सामानको अंकित मूल्य कति राख्नुपर्छ?", a: ["(A) Rs. 3150", "(B) Rs. 3105", "(C) Rs. 3250", "(D) Rs. 3305"], c: 1 },
+        { q: "४९. A र B ले कुनै एउटा काम क्रमशः 25 र 20 दिनमा गर्न सक्छन्। दुबै जना मिलेर 5 दिन काम गरेपछि A ले काम छोड्यो भने B लाई बाँकी काम सक्न कति दिन लाग्ला?", a: ["(A) 10 दिन", "(B) 11 दिन", "(C) 12 दिन", "(D) 15 दिन"], c: 1 },
+        { q: "५०. सरल गर्नुहोस्: (0.1 × 0.1 × 0.1 + 0.02 × 0.02 × 0.02) / (0.2 × 0.2 × 0.2 + 0.04 × 0.04 × 0.04)", a: ["(A) 0.0125", "(B) 0.125", "(C) 0.25", "(D) 0.5"], c: 1 }
+    ];
+
+    let timerInterval;
+
+    // Start Exam Event
+    document.getElementById('startForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        document.getElementById('hiddenName').value = document.getElementById('userName').value;
+        document.getElementById('hiddenPhone').value = document.getElementById('userPhone').value;
+        document.getElementById('hiddenAddress').value = document.getElementById('userAddress').value;
+
+        document.getElementById('registration-section').style.display = 'none';
+        document.getElementById('exam-section').style.display = 'block';
+        document.getElementById('timer').style.display = 'block';
+
+        renderQuestions();
+        startTimer();
+    });
+
+    function renderQuestions() {
+        const container = document.getElementById('questions-container');
+        questions.forEach((q, index) => {
+            let qHtml = `<div class="q-card"><div class="q-title">${q.q}</div><div class="options">`;
+            q.a.forEach((opt, optIndex) => {
+                qHtml += `<label><input type="radio" name="q${index}" value="${optIndex}"> ${opt}</label>`;
+            });
+            qHtml += `</div></div>`;
+            container.innerHTML += qHtml;
+        });
+    }
+
+    function startTimer() {
+        let timeLeft = 50 * 60; // 50 Minutes
+        const timerDisplay = document.getElementById('timer');
+        timerInterval = setInterval(() => {
+            let minutes = Math.floor(timeLeft / 60);
+            let seconds = timeLeft % 60;
+            seconds = seconds < 10 ? '0' + seconds : seconds;
+            timerDisplay.innerHTML = `समय बाँकी: ${minutes}:${seconds}`;
+            if (timeLeft <= 0) {
+                clearInterval(timerInterval);
+                alert("समय सकियो! परीक्षा स्वत: सबमिट हुँदैछ।");
+                document.getElementById('quizForm').requestSubmit();
+            }
+            timeLeft--;
+        }, 1000);
+    }
+
+    // Submit Exam & Calculate Marks
+    document.getElementById('quizForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        clearInterval(timerInterval);
+
+        let correctCount = 0;
+        let wrongCount = 0;
+        let skippedCount = 0;
+
+        questions.forEach((q, index) => {
+            const selected = document.querySelector(`input[name="q${index}"]:checked`);
+            if (selected) {
+                if (parseInt(selected.value) === q.c) {
+                    correctCount++;
+                } else {
+                    wrongCount++;
+                }
+            } else {
+                skippedCount++;
+            }
+        });
+
+        // Scoring: 50 Qs * 2 Marks = 100, Pass = 40 Marks
+        // Correct = +2, Wrong = -0.4, Skipped = 0
+        const positiveMarks = correctCount * 2;
+        const negativeMarks = wrongCount * 0.4;
+        let finalScore = positiveMarks - negativeMarks;
+        if (finalScore < 0) finalScore = 0;
+
+        const isPassed = finalScore >= 40;
+        const statusText = isPassed ? "PASS" : "FAIL";
+
+        document.getElementById('hiddenScore').value = `${finalScore.toFixed(1)} / 100`;
+        document.getElementById('hiddenStatus').value = statusText;
+        document.getElementById('hiddenBreakdown').value = `Correct: ${correctCount}, Wrong: ${wrongCount}, Skipped: ${skippedCount}`;
+
+        const formData = new FormData(this);
+
+        fetch(FORMSPREE_URL, {
+            method: 'POST',
+            body: formData,
+            headers: { 'Accept': 'application/json' }
+        }).finally(() => {
+            document.getElementById('quizForm').style.display = 'none';
+            document.getElementById('timer').style.display = 'none';
+
+            const resultBox = document.getElementById('result-box');
+            resultBox.style.display = 'block';
+            
+            resultBox.innerHTML = `
+                <h2>परीक्षा नतिजा (Exam Result)</h2>
+                <p class="${isPassed ? 'pass' : 'fail'}">नतिजा: ${statusText}</p>
+                <hr>
+                <p><b>कुल प्राप्तांक (Total Marks):</b> ${finalScore.toFixed(1)} / 100</p>
+                <p><b>सही उत्तर (Correct):</b> ${correctCount} (+${positiveMarks} अंक)</p>
+                <p><b>गलत उत्तर (Wrong):</b> ${wrongCount} (-${negativeMarks.toFixed(1)} अंक)</p>
+                <p><b>छोडिएको (Skipped):</b> ${skippedCount} (० अंक)</p>
+            `;
+        });
+    });
+</script>
+
+</body>
+</html>
